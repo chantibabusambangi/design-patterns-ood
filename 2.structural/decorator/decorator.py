@@ -1,66 +1,55 @@
-#If you want to add behavior to an object at runtime(dynamically), 
-# unlike inheritance, which adds behavior at compile time, you should use the Decorator Design Pattern.
-
 from abc import ABC, abstractmethod
 
 
-# ==========================
-# Component
-# ==========================
-class FileSystemNode(ABC):
+class Coffee(ABC):
+    @abstractmethod
+    def cost(self) -> int:
+        pass
 
     @abstractmethod
-    def display(self, indent=0):
+    def description(self) -> str:
         pass
 
 
-# ==========================
-# Leaf
-# ==========================
-class File(FileSystemNode):
+class BasicCoffee(Coffee):
+    def cost(self) -> int:
+        return 50
 
-    def __init__(self, name):
-        self.name = name
-
-    def display(self, indent=0):
-        print(" " * indent + f"📄 {self.name}")
+    def description(self) -> str:
+        return "Basic Coffee"
 
 
-# ==========================
-# Composite
-# ==========================
-class Folder(FileSystemNode):
+class CoffeeDecorator(Coffee):
+    def __init__(self, coffee: Coffee) -> None:
+        self._coffee = coffee
 
-    def __init__(self, name):
-        self.name = name
-        self.children = []
+    def cost(self) -> int:
+        return self._coffee.cost()
 
-    def add(self, node):
-        self.children.append(node)
-
-    def remove(self, node):
-        self.children.remove(node)
-
-    def display(self, indent=0):
-        print(" " * indent + f"📁 {self.name}")
-
-        for child in self.children:
-            child.display(indent + 4)
-            
-root = Folder("Root")
-
-documents = Folder("Documents")
-images = Folder("Images")
-
-documents.add(File("resume.pdf"))
-documents.add(File("notes.txt"))
-
-images.add(File("photo1.jpg"))
-images.add(File("photo2.jpg"))
+    def description(self) -> str:
+        return self._coffee.description()
 
 
-root.add(documents)
-root.add(images)
-root.add(File("readme.md"))
+class MilkDecorator(CoffeeDecorator):
+    def cost(self) -> int:
+        return self._coffee.cost() + 10
 
-root.display()
+    def description(self) -> str:
+        return f"{self._coffee.description()}, Milk added cost= {self.cost()}"
+
+
+class SugarDecorator(CoffeeDecorator):
+    def cost(self) -> int:
+        return self._coffee.cost() + 5
+
+    def description(self) -> str:
+        return f"{self._coffee.description()}, Sugar added, cost= {self.cost()}"
+
+
+if __name__ == "__main__":
+    coffee: Coffee = BasicCoffee()
+    coffee = MilkDecorator(coffee)
+    coffee = SugarDecorator(coffee)
+
+    print(coffee.description())  # Basic Coffee, Milk, Sugar #dfs
+    print(coffee.cost())         # 65
